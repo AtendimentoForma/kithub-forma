@@ -40,3 +40,4 @@ Zendesk email authorization uses a shared role policy with server-side user_role
 Resolve primary access with admin first, then SAC, then Lojinha so an additional Lojinha role cannot mask SAC access.
 
 Resolve Zendesk public-comment authors server-side from the authenticated caller's email and an exact active agent match; never fall back to the connector account, so creation and later sends identify the acting agent without changing ticket assignment.
+- Editing ID Delivery reuses buscarPedidoDelivery and shows a current-vs-new confirmation before overwriting (IdDeliveryEditavel); lookup failure never changes other fields.
