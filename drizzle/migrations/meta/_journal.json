@@ -218,6 +218,13 @@
       "when": 1795701765667,
       "tag": "0030_chamados_email_posterior",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796239431361,
+      "tag": "0031_registrar_email_enviado_chamado",
+      "breakpoints": true
     }
   ]
 }

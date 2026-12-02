@@ -35,7 +35,9 @@ export const enviarEmailChamadoZendesk = createServerFn({ method: "POST" })
     const por = perfil?.nome || context.claims.email || "SAC";
     const em = new Date().toISOString();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: salvarErro } = await supabaseAdmin.from("chamados").update({ zendesk_email_enviado: true, enviar_email: true, email_texto: texto, zendesk_email_enviado_em: em, zendesk_email_enviado_por: por, zendesk_erro: null }).eq("numero", data.numero);
+    // Grava envio + status "Aguardando cliente" + observação no histórico em uma única transação (RPC).
+    const { data: reg, error: salvarErro } = await supabaseAdmin.rpc("registrar_email_enviado_chamado", { _numero: data.numero, _texto: texto, _autor_id: context.userId, _por: por, _em: em });
     if (salvarErro) throw new Error("E-mail enviado, mas não foi possível salvar a confirmação. Não repita o envio; confira o ticket na Zendesk.");
-    return { em, por, texto };
+    const r = Array.isArray(reg) ? reg[0] : reg;
+    return { em, por, texto, status: (r?.status_final as string | undefined) ?? null, statusAlterado: !!r?.status_alterado, finalizado: !!r?.finalizado };
   });

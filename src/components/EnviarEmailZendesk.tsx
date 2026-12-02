@@ -15,11 +15,13 @@ export function EnviarEmailZendesk({ numero, podeEnviar, inicial }: { numero: nu
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState("");
   const confirmado = enviado ?? inicial;
   if (confirmado) return (
     <div className="mt-3 rounded-lg border bg-muted/30 p-3 text-sm">
       <p className="font-medium">E-mail enviado em {new Date(confirmado.em).toLocaleString("pt-BR")} por {confirmado.por}</p>
       <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{confirmado.texto}</p>
+      {aviso && <p className="mt-2 font-medium text-primary">{aviso}</p>}
     </div>
   );
   if (!podeEnviar) return null;
@@ -27,7 +29,12 @@ export function EnviarEmailZendesk({ numero, podeEnviar, inicial }: { numero: nu
     setErro("");
     if (!texto.trim()) { setErro("Escreva o texto do e-mail."); return; }
     setEnviando(true);
-    try { setEnviado(await enviarFn({ data: { numero, texto: texto.trim() } })); await qc.invalidateQueries({ queryKey: ["chamados"] }); }
+    try {
+      const r = await enviarFn({ data: { numero, texto: texto.trim() } });
+      setEnviado(r);
+      setAviso(r.finalizado ? "E-mail registrado. O status não foi alterado porque o chamado está finalizado." : r.statusAlterado ? 'Status alterado para "Aguardando cliente".' : 'O chamado já estava em "Aguardando cliente"; observação registrada.');
+      await Promise.all([qc.invalidateQueries({ queryKey: ["chamados"] }), qc.invalidateQueries({ queryKey: ["movimentacoes", numero] }), qc.invalidateQueries({ queryKey: ["ultimas-movimentacoes"] })]);
+    }
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível enviar o e-mail."); }
     finally { setEnviando(false); }
   }

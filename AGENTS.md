@@ -41,3 +41,4 @@ Resolve primary access with admin first, then SAC, then Lojinha so an additional
 
 Resolve Zendesk public-comment authors server-side from the authenticated caller's email and an exact active agent match; never fall back to the connector account, so creation and later sends identify the acting agent without changing ticket assignment.
 - Editing ID Delivery reuses buscarPedidoDelivery and shows a current-vs-new confirmation before overwriting (IdDeliveryEditavel); lookup failure never changes other fields.
+- Sending a chamado e-mail records send + status AGUARDANDO CLIENTE + auto observation atomically via RPC registrar_email_enviado_chamado (service_role only), called only after Zendesk confirms; finalized chamados (CONCLUÍDO, PRIORIDADE FINALIZADA) keep status. Why: never status changed without e-mail or vice versa.

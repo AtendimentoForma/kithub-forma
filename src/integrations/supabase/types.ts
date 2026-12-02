@@ -20,6 +20,7 @@ export type Database = {
           usuario_id: string
           visto_em: string
         }
+        ComputedFields: never
         Insert: {
           chamado_numero: number
           usuario_id: string
@@ -59,6 +60,7 @@ export type Database = {
           status_novo: string | null
           texto: string | null
         }
+        ComputedFields: never
         Insert: {
           autor_id?: string
           autor_nome?: string
@@ -94,7 +96,7 @@ export type Database = {
       chamados: {
         Row: {
           anexos: string[]
-          anexos_arquivos: Json
+          anexos_arquivos: NonNullable<Json>
           ano: string | null
           coleta_status: string | null
           conf_dados: boolean
@@ -137,9 +139,10 @@ export type Database = {
           zendesk_ticket_id: number | null
           zendesk_ticket_url: string | null
         }
+        ComputedFields: never
         Insert: {
           anexos?: string[]
-          anexos_arquivos?: Json
+          anexos_arquivos?: NonNullable<Json>
           ano?: string | null
           coleta_status?: string | null
           conf_dados?: boolean
@@ -184,7 +187,7 @@ export type Database = {
         }
         Update: {
           anexos?: string[]
-          anexos_arquivos?: Json
+          anexos_arquivos?: NonNullable<Json>
           ano?: string | null
           coleta_status?: string | null
           conf_dados?: boolean
@@ -237,6 +240,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           aprovado?: boolean
           created_at?: string
@@ -265,6 +269,7 @@ export type Database = {
           status_novo: string
           texto: string | null
         }
+        ComputedFields: never
         Insert: {
           autor_id: string
           autor_nome?: string
@@ -291,7 +296,7 @@ export type Database = {
       }
       reversos: {
         Row: {
-          anexos: Json
+          anexos: NonNullable<Json>
           ano: string
           autorizacao_mandae: string
           cpf: string
@@ -315,8 +320,9 @@ export type Database = {
           solicitante_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
-          anexos?: Json
+          anexos?: NonNullable<Json>
           ano: string
           autorizacao_mandae: string
           cpf: string
@@ -341,7 +347,7 @@ export type Database = {
           status?: string
         }
         Update: {
-          anexos?: Json
+          anexos?: NonNullable<Json>
           ano?: string
           autorizacao_mandae?: string
           cpf?: string
@@ -381,6 +387,7 @@ export type Database = {
           permissao: Database["public"]["Enums"]["app_permissao"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           permissao: Database["public"]["Enums"]["app_permissao"]
@@ -407,6 +414,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -442,7 +450,7 @@ export type Database = {
         Returns: undefined
       }
       admin_listar_usuarios: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aprovado: boolean
           created_at: string
@@ -453,7 +461,7 @@ export type Database = {
         }[]
       }
       admin_listar_usuarios_v2: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aprovado: boolean
           created_at: string
@@ -487,8 +495,25 @@ export type Database = {
         }
         Returns: boolean
       }
-      meu_status_aprovacao: { Args: never; Returns: boolean }
-      minhas_permissoes: { Args: never; Returns: string[] }
+      meu_status_aprovacao: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      minhas_permissoes: { Args: Record<PropertyKey, never>; Returns: string[] }
+      registrar_email_enviado_chamado: {
+        Args: {
+          _autor_id: string
+          _em: string
+          _numero: number
+          _por: string
+          _texto: string
+        }
+        Returns: {
+          finalizado: boolean
+          status_alterado: boolean
+          status_final: string
+        }[]
+      }
       tem_permissao: {
         Args: {
           _perm: Database["public"]["Enums"]["app_permissao"]
