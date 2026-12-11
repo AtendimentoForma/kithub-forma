@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Shell, StatusBadge } from "@/components/Shell";
 import { ChamadoDetalhe } from "@/components/ChamadoDetalhe";
 import { useQuery } from "@tanstack/react-query";
-import { STATUSES, STATUS_LABEL, STATUS_ICONE, chamadosQuery, formatNumero, chamadoNaoVisto, leiturasQuery, ultimasMovimentacoesQuery, type Status, type Chamado } from "@/lib/chamados";
+import { MOTIVOS, STATUSES, STATUS_LABEL, STATUS_ICONE, chamadosQuery, formatNumero, chamadoNaoVisto, leiturasQuery, ultimasMovimentacoesQuery, type Status, type Chamado } from "@/lib/chamados";
 import { EmptyState } from "@/components/kithub-ui";
 
 export const Route = createFileRoute("/_authenticated/lojinha/chamados")({
@@ -28,7 +28,11 @@ function Lista() {
   const { data: ultimas = {} } = useQuery(ultimasMovimentacoesQuery);
   const { data: leituras } = useQuery(leiturasQuery);
   const [aberto, setAberto] = useState<Chamado | null>(null);
-  const filtrados = status ? list.filter((c) => c.status === status) : list;
+  const [motivo, setMotivo] = useState<string | null>(null);
+  const porStatus = status ? list.filter((c) => c.status === status) : list;
+  const filtrados = motivo ? porStatus.filter((c) => c.motivos.includes(motivo)) : porStatus;
+  const contagemMotivos = MOTIVOS.map((m) => ({ motivo: m, total: porStatus.filter((c) => c.motivos.includes(m)).length }))
+    .sort((a, b) => b.total - a.total);
   const pill = (active: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs font-semibold ${active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary hover:bg-accent"}`;
 
@@ -55,11 +59,26 @@ function Lista() {
           </>
         )}
       </div>
+      <section aria-label="Filtrar por motivo" className="mb-4 rounded-xl border bg-card p-4 shadow-xs">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Filtrar por motivo</h2>
+          {motivo && <button type="button" onClick={() => setMotivo(null)} className="text-xs font-medium text-primary underline-offset-2 hover:underline">Limpar filtro de motivo</button>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={!motivo} onClick={() => setMotivo(null)} className={pill(!motivo)}>Todos os motivos ({porStatus.length})</button>
+          {contagemMotivos.map(({ motivo: m, total }) => (
+            <button key={m} type="button" aria-pressed={motivo === m} disabled={total === 0 && motivo !== m} onClick={() => setMotivo(motivo === m ? null : m)} className={`${pill(motivo === m)} disabled:cursor-not-allowed disabled:opacity-40`}>
+              {m} ({total})
+            </button>
+          ))}
+        </div>
+        {motivo && <p className="mt-3 text-xs text-muted-foreground">Mostrando {filtrados.length} chamado(s) com o motivo "{motivo}". Um chamado pode ter mais de um motivo.</p>}
+      </section>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/60 text-left text-xs font-semibold text-muted-foreground">
             <tr>
-              <th className="p-3">Nº</th><th className="p-3">Passageiro</th><th className="p-3">ID Pax</th>
+              <th className="p-3">Nº</th><th className="p-3">Passageiro</th><th className="p-3">ID Pax</th><th className="p-3">Motivo</th>
               <th className="p-3">Rastreio</th><th className="p-3">Abertura</th><th className="p-3">Status</th>
             </tr>
           </thead>
@@ -69,13 +88,14 @@ function Lista() {
                 <td className="p-3 font-mono">{formatNumero(c.numero)}</td>
                 <td className="p-3">{c.paxNome}</td>
                 <td className="p-3">{c.paxId}</td>
+                <td className="p-3">{c.motivos.join(", ")}</td>
                 <td className="p-3">{c.rastreio}</td>
                 <td className="p-3">{new Date(c.criadoEm).toLocaleString("pt-BR")}</td>
                 <td className="p-3"><StatusBadge status={c.status} /></td>
               </tr>
             ))}
             {filtrados.length === 0 && (
-              <tr><td colSpan={6}><EmptyState /></td></tr>
+              <tr><td colSpan={7}><EmptyState /></td></tr>
             )}
           </tbody>
         </table>
